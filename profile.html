@@ -1,0 +1,697 @@
+<!DOCTYPE html>
+<!-- 声明HTML5文档类型 -->
+<html lang="zh-CN">
+<!-- 根元素，设置语言为简体中文 -->
+<head>
+    <!-- 文档头部开始 -->
+    <meta charset="UTF-8">
+    <!-- 设置字符编码为UTF-8 -->
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <!-- 响应式视口设置，适配移动设备 -->
+    <title>个人中心 - FitTrack</title>
+    <!-- 页面标题 -->
+    <link rel="stylesheet" href="css/main.css">
+    <!-- 引入主样式表 -->
+    <link rel="stylesheet" href="css/fitness-theme.css">
+    <!-- 引入健身主题样式表 -->
+    <style>
+        /* 内嵌CSS样式开始 - 个人中心页面特有样式 */
+        
+        /* 个人中心容器样式 */
+        .profile-container {
+            display: grid;
+            /* 使用网格布局 */
+            grid-template-columns: 300px 1fr;
+            /* 两列布局：侧边栏300px，内容区自适应 */
+            gap: 30px;
+            /* 列间距30px */
+            margin-top: 30px;
+            /* 上边距30px */
+        }
+        
+        /* 侧边栏样式 */
+        .profile-sidebar {
+            background: white;
+            /* 白色背景 */
+            border-radius: 15px;
+            /* 圆角15px */
+            padding: 20px;
+            /* 内边距20px */
+            box-shadow: 0 4px 20px rgba(0,0,0,0.1);
+            /* 阴影效果 */
+            height: fit-content;
+            /* 高度适应内容 */
+        }
+        
+        /* 主要内容区域样式 */
+        .profile-content {
+            background: white;
+            /* 白色背景 */
+            border-radius: 15px;
+            /* 圆角15px */
+            padding: 20px;
+            /* 内边距20px */
+            box-shadow: 0 4px 20px rgba(0,0,0,0.1);
+            /* 阴影效果 */
+        }
+        
+        /* 个人资料头部样式 */
+        .profile-header {
+            display: flex;
+            /* 使用弹性布局 */
+            align-items: center;
+            /* 垂直居中对齐 */
+            gap: 20px;
+            /* 元素间距20px */
+            margin-bottom: 30px;
+            /* 下边距30px */
+        }
+        
+        /* 头像样式 */
+        .profile-avatar {
+            width: 80px;
+            /* 宽度80px */
+            height: 80px;
+            /* 高度80px */
+            background: linear-gradient(135deg, #4CAF50, #2196F3);
+            /* 渐变背景 */
+            border-radius: 50%;
+            /* 圆形 */
+            display: flex;
+            /* 使用弹性布局 */
+            align-items: center;
+            /* 垂直居中 */
+            justify-content: center;
+            /* 水平居中 */
+            font-size: 32px;
+            /* 字体大小32px */
+            color: white;
+            /* 白色文字 */
+        }
+        
+        /* 个人信息区域样式 */
+        .profile-info h2 {
+            margin-bottom: 5px;
+            /* 下边距5px */
+        }
+        
+        /* 个人信息描述文字 */
+        .profile-info p {
+            color: #666;
+            /* 灰色文字 */
+        }
+        
+        /* 学号姓名显示样式 */
+        .student-info {
+            position: fixed;
+            /* 固定定位 */
+            bottom: 20px;
+            /* 距离底部20px */
+            right: 20px;
+            /* 距离右侧20px */
+            background: linear-gradient(135deg, #4CAF50, #2196F3);
+            /* 渐变背景 */
+            color: white;
+            /* 白色文字 */
+            padding: 10px 15px;
+            /* 内边距 */
+            border-radius: 10px;
+            /* 圆角10px */
+            font-size: 14px;
+            /* 字体大小14px */
+            z-index: 1000;
+            /* 层叠顺序 */
+            box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+            /* 阴影效果 */
+            font-weight: 500;
+            /* 字体粗细 */
+        }
+        
+        /* 响应式设计：屏幕宽度小于768px时 */
+        @media (max-width: 768px) {
+            .profile-container {
+                grid-template-columns: 1fr;
+                /* 单列布局 */
+            }
+        }
+    </style>
+</head>
+<!-- 文档头部结束 -->
+
+<body>
+    <!-- 页面主体开始 -->
+    
+    <!-- 头部导航 -->
+    <header class="fitness-header">
+        <!-- 页头区域 -->
+        <div class="container">
+            <!-- 容器用于布局 -->
+            <div class="logo">
+                <!-- logo容器 -->
+                <span class="logo-icon">🏋️</span>
+                <!-- logo图标 -->
+                <span class="logo-text">FitTrack</span>
+                <!-- logo文字 -->
+            </div>
+            
+            <nav class="main-nav">
+                <!-- 主导航 -->
+                <a href="index.html" class="nav-link">首页</a>
+                <!-- 首页链接 -->
+                <a href="workout.html" class="nav-link">训练</a>
+                <!-- 训练页面链接 -->
+                <a href="exercises.html" class="nav-link">动作库</a>
+                <!-- 动作库页面链接 -->
+                <a href="profile.html" class="nav-link active">我的</a>
+                <!-- 个人中心页面链接，当前激活状态 -->
+            </nav>
+            
+            <div class="user-actions">
+                <!-- 用户操作区域 -->
+                <div class="user-info" id="user-info">
+                    <!-- 用户信息容器 -->
+                    <span class="user-greeting" id="user-greeting">你好</span>
+                    <!-- 用户问候语 -->
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- 主内容 -->
+    <main class="fitness-main">
+        <!-- 主要内容区域 -->
+        <div class="container">
+            <!-- 内容容器 -->
+            
+            <!-- 页面标题区域 -->
+            <div class="page-header">
+                <!-- 页面标题容器 -->
+                <h1>个人中心</h1>
+                <!-- 主标题 -->
+                <p>管理你的个人资料和健身数据</p>
+                <!-- 副标题 -->
+            </div>
+
+            <!-- 个人中心内容 -->
+            <div class="profile-container">
+                <!-- 个人中心主要容器 -->
+                
+                <!-- 侧边栏 -->
+                <div class="profile-sidebar">
+                    <!-- 侧边栏区域 -->
+                    <div class="profile-nav">
+                        <!-- 个人中心导航 -->
+                        <button class="profile-nav-btn active" onclick="showSection('overview')">
+                            <!-- 概览按钮，默认激活 -->
+                            概览
+                        </button>
+                        <button class="profile-nav-btn" onclick="showSection('stats')">
+                            <!-- 统计数据按钮 -->
+                            统计数据
+                        </button>
+                        <button class="profile-nav-btn" onclick="showSection('workouts')">
+                            <!-- 训练记录按钮 -->
+                            训练记录
+                        </button>
+                        <button class="profile-nav-btn" onclick="showSection('settings')">
+                            <!-- 设置按钮 -->
+                            设置
+                        </button>
+                        <button class="profile-nav-btn" onclick="logout()" style="color: #f44336;">
+                            <!-- 退出登录按钮，红色文字 -->
+                            退出登录
+                        </button>
+                    </div>
+                </div>
+
+                <!-- 主要内容 -->
+                <div class="profile-content">
+                    <!-- 主要内容区域 -->
+                    
+                    <!-- 概览部分 -->
+                    <div id="overview-section" class="profile-section">
+                        <!-- 概览区域，默认显示 -->
+                        <div class="profile-header">
+                            <!-- 个人资料头部 -->
+                            <div class="profile-avatar" id="user-avatar">
+                                <!-- 用户头像容器，动态显示用户首字母 -->
+                                <!-- 动态显示用户首字母 -->
+                            </div>
+                            <div class="profile-info">
+                                <!-- 个人信息区域 -->
+                                <h2 id="profile-username">用户名</h2>
+                                <!-- 用户名显示 -->
+                                <p id="profile-email">邮箱</p>
+                                <!-- 邮箱显示 -->
+                                <p>注册时间: <span id="profile-join-date"></span></p>
+                                <!-- 注册时间显示 -->
+                            </div>
+                        </div>
+                        
+                        <div class="stats-grid">
+                            <!-- 统计网格 -->
+                            <div class="stat-card">
+                                <!-- 统计卡片1 -->
+                                <div class="stat-icon">🔥</div>
+                                <!-- 连续训练图标 -->
+                                <div class="stat-content">
+                                    <!-- 统计内容 -->
+                                    <h3>连续训练</h3>
+                                    <!-- 统计标题 -->
+                                    <p class="stat-value" id="profile-streak">0 天</p>
+                                    <!-- 统计值 -->
+                                </div>
+                            </div>
+                            <div class="stat-card">
+                                <!-- 统计卡片2 -->
+                                <div class="stat-icon">📅</div>
+                                <!-- 总训练次数图标 -->
+                                <div class="stat-content">
+                                    <!-- 统计内容 -->
+                                    <h3>总训练次数</h3>
+                                    <!-- 统计标题 -->
+                                    <p class="stat-value" id="profile-total-workouts">0 次</p>
+                                    <!-- 统计值 -->
+                                </div>
+                            </div>
+                            <div class="stat-card">
+                                <!-- 统计卡片3 -->
+                                <div class="stat-icon">🏆</div>
+                                <!-- 成就图标 -->
+                                <div class="stat-content">
+                                    <!-- 统计内容 -->
+                                    <h3>成就</h3>
+                                    <!-- 统计标题 -->
+                                    <p class="stat-value" id="profile-achievements">0 个</p>
+                                    <!-- 统计值 -->
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- 统计数据部分 -->
+                    <div id="stats-section" class="profile-section" style="display: none;">
+                        <!-- 统计数据区域，默认隐藏 -->
+                        <h2>详细统计数据</h2>
+                        <!-- 区域标题 -->
+                        <div class="stats-details">
+                            <!-- 详细统计容器 -->
+                            <div class="stat-item">
+                                <!-- 统计项1 -->
+                                <span>本月训练次数</span>
+                                <!-- 统计项标签 -->
+                                <span id="month-workouts">0</span>
+                                <!-- 统计值 -->
+                            </div>
+                            <div class="stat-item">
+                                <!-- 统计项2 -->
+                                <span>总训练时长</span>
+                                <!-- 统计项标签 -->
+                                <span id="total-duration">0 分钟</span>
+                                <!-- 统计值 -->
+                            </div>
+                            <div class="stat-item">
+                                <!-- 统计项3 -->
+                                <span>燃烧卡路里</span>
+                                <!-- 统计项标签 -->
+                                <span id="total-calories">0 kcal</span>
+                                <!-- 统计值 -->
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- 训练记录部分 -->
+                    <div id="workouts-section" class="profile-section" style="display: none;">
+                        <!-- 训练记录区域，默认隐藏 -->
+                        <h2>训练记录</h2>
+                        <!-- 区域标题 -->
+                        <div class="workouts-list" id="profile-workouts-list">
+                            <!-- 训练记录列表容器 -->
+                            <!-- 动态加载训练记录 -->
+                        </div>
+                    </div>
+                    
+                    <!-- 设置部分 -->
+                    <div id="settings-section" class="profile-section" style="display: none;">
+                        <!-- 设置区域，默认隐藏 -->
+                        <h2>设置</h2>
+                        <!-- 区域标题 -->
+                        <div class="settings-form">
+                            <!-- 设置表单 -->
+                            <div class="form-group">
+                                <!-- 用户名表单组 -->
+                                <label>用户名</label>
+                                <!-- 标签 -->
+                                <input type="text" id="settings-username" disabled>
+                                <!-- 用户名输入框，禁用状态 -->
+                            </div>
+                            <div class="form-group">
+                                <!-- 邮箱表单组 -->
+                                <label>邮箱</label>
+                                <!-- 标签 -->
+                                <input type="email" id="settings-email">
+                                <!-- 邮箱输入框 -->
+                            </div>
+                            <div class="form-group">
+                                <!-- 新密码表单组 -->
+                                <label>新密码</label>
+                                <!-- 标签 -->
+                                <input type="password" id="settings-new-password" placeholder="留空表示不修改">
+                                <!-- 新密码输入框 -->
+                            </div>
+                            <div class="form-group">
+                                <!-- 确认密码表单组 -->
+                                <label>确认新密码</label>
+                                <!-- 标签 -->
+                                <input type="password" id="settings-confirm-password">
+                                <!-- 确认密码输入框 -->
+                            </div>
+                            <button class="btn-primary" onclick="updateSettings()">保存设置</button>
+                            <!-- 保存设置按钮 -->
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- 学号姓名显示 -->
+    <div class="student-info">
+        <!-- 学号姓名显示容器 -->
+        学号: 20230001 | 姓名: 张三
+        <!-- 学号和姓名信息 -->
+    </div>
+
+    <!-- 页脚 -->
+    <footer class="fitness-footer">
+        <!-- 页脚区域 -->
+        <div class="container">
+            <!-- 容器用于布局 -->
+            <div class="footer-content">
+                <!-- 页脚内容 -->
+                <p>FitTrack - 你的个人健身助手</p>
+                <!-- 版权信息 -->
+                <p>Web编程技术大作业项目</p>
+                <!-- 项目说明 -->
+            </div>
+        </div>
+    </footer>
+
+    <!-- 脚本 -->
+    <script src="js/app.js"></script>
+    <!-- 引入主应用脚本 -->
+    <script src="js/auth.js"></script>
+    <!-- 引入认证相关脚本 -->
+    <script>
+        // JavaScript代码开始
+        
+        // 页面初始化
+        document.addEventListener('DOMContentLoaded', function() {
+            // 当DOM内容加载完成后执行
+            console.log('个人中心页面加载完成');
+            // 控制台输出日志
+            
+            // 检查登录状态
+            const user = checkLoginStatus();
+            // 调用检查登录状态函数
+            
+            if (user) {
+                // 如果用户已登录
+                // 加载用户数据
+                loadUserProfile(user);
+                // 调用加载用户资料函数
+            }
+            
+            // 显示学号姓名
+            document.querySelector('.student-info').innerHTML = 
+                '学号: 25216950138 | 姓名: 李志浩';
+            // 设置学号姓名显示内容
+        });
+        
+        // 检查登录状态
+        function checkLoginStatus() {
+            // 检查用户登录状态的函数
+            const user = JSON.parse(localStorage.getItem('currentUser'));
+            // 从本地存储获取当前用户信息
+            const greeting = document.getElementById('user-greeting');
+            // 获取问候语元素
+            
+            if (user) {
+                // 如果用户已登录
+                greeting.textContent = `你好，${user.username}`;
+                // 设置个性化问候语
+                return user;
+                // 返回用户对象
+            } else {
+                // 如果用户未登录
+                greeting.textContent = '请先登录';
+                // 设置默认问候语
+                alert('请先登录再访问个人中心');
+                // 显示提示信息
+                window.location.href = 'login.html';
+                // 跳转到登录页面
+                return null;
+                // 返回null
+            }
+        }
+        
+        // 加载用户资料
+        function loadUserProfile(user) {
+            // 加载并显示用户个人资料的函数
+            // 显示用户信息
+            document.getElementById('profile-username').textContent = user.username;
+            // 设置用户名显示
+            document.getElementById('profile-email').textContent = user.email;
+            // 设置邮箱显示
+            document.getElementById('profile-join-date').textContent = 
+                new Date(user.createdAt).toLocaleDateString('zh-CN');
+            // 设置注册时间显示，格式化为中文日期格式
+            
+            // 显示用户头像（首字母）
+            const avatar = document.getElementById('user-avatar');
+            // 获取头像元素
+            avatar.textContent = user.username.charAt(0).toUpperCase();
+            // 设置头像为首字母大写
+            
+            // 加载用户数据
+            const userData = JSON.parse(localStorage.getItem('userData_' + user.username)) || {};
+            // 从本地存储获取用户健身数据，如果不存在则使用空对象
+            const stats = userData.stats || {};
+            // 获取统计信息，如果不存在则使用空对象
+            
+            // 更新概览统计数据
+            document.getElementById('profile-streak').textContent = (stats.streak || 0) + ' 天';
+            // 更新连续训练天数
+            document.getElementById('profile-total-workouts').textContent = (stats.totalWorkouts || 0) + ' 次';
+            // 更新总训练次数
+            document.getElementById('profile-achievements').textContent = (stats.achievements || 0) + ' 个';
+            // 更新成就数量
+            
+            // 更新详细统计数据
+            document.getElementById('month-workouts').textContent = 
+                (stats.monthlyWorkouts ? Object.values(stats.monthlyWorkouts).reduce((a, b) => a + b, 0) : 0);
+            // 计算本月训练次数总和
+            document.getElementById('total-duration').textContent = (stats.totalDuration || 0) + ' 分钟';
+            // 更新总训练时长
+            document.getElementById('total-calories').textContent = (stats.totalCalories || 0) + ' kcal';
+            // 更新总燃烧卡路里
+            
+            // 加载训练记录
+            loadWorkoutHistory(userData.workouts || []);
+            // 调用加载训练记录函数
+            
+            // 填充设置表单
+            document.getElementById('settings-username').value = user.username;
+            // 设置用户名输入框值
+            document.getElementById('settings-email').value = user.email;
+            // 设置邮箱输入框值
+        }
+        
+        // 加载训练记录
+        function loadWorkoutHistory(workouts) {
+            // 加载并显示用户训练记录的函数
+            const container = document.getElementById('profile-workouts-list');
+            // 获取训练记录列表容器
+            
+            if (workouts.length === 0) {
+                // 如果没有训练记录
+                container.innerHTML = `
+                    <div class="empty-state">
+                        <!-- 空状态容器 -->
+                        <div class="empty-icon">📝</div>
+                        <!-- 空状态图标 -->
+                        <h3>暂无训练记录</h3>
+                        <!-- 空状态标题 -->
+                        <p>开始你的第一次训练吧！</p>
+                        <!-- 空状态提示 -->
+                    </div>
+                `;
+                // 设置空状态显示
+                return;
+                // 结束函数执行
+            }
+            
+            // 按日期排序（最近的在前）
+            workouts.sort((a, b) => new Date(b.date) - new Date(a.date));
+            // 按日期降序排序
+            
+            container.innerHTML = workouts.map(workout => `
+                <!-- 使用模板字符串生成训练记录HTML -->
+                <div class="workout-record">
+                    <!-- 训练记录项 -->
+                    <div class="workout-date">${formatDate(workout.date)}</div>
+                    <!-- 训练日期 -->
+                    <div class="workout-info">
+                        <!-- 训练信息 -->
+                        <h4>${workout.name}</h4>
+                        <!-- 训练名称 -->
+                        <div class="workout-details">
+                            <!-- 训练详情 -->
+                            <span>${workout.type}</span>
+                            <!-- 训练类型 -->
+                            <span>${workout.exercises?.length || 0}个动作</span>
+                            <!-- 动作数量（使用可选链操作符防止错误） -->
+                            <span>${workout.duration || 0}分钟</span>
+                            <!-- 训练时长 -->
+                        </div>
+                    </div>
+                    <div class="workout-status">
+                        <!-- 训练状态 -->
+                        ${workout.completed ? 
+                            // 如果训练已完成
+                            '<span class="status-completed">已完成</span>' : 
+                            // 显示已完成状态
+                            '<span class="status-pending">进行中</span>'
+                            // 显示进行中状态
+                        }
+                    </div>
+                </div>
+            `).join('');
+            // 将数组转换为HTML字符串并设置容器内容
+        }
+        
+        // 显示不同部分
+        function showSection(sectionId) {
+            // 切换显示个人中心不同部分的函数
+            // 隐藏所有部分
+            document.querySelectorAll('.profile-section').forEach(section => {
+                // 遍历所有个人中心部分
+                section.style.display = 'none';
+                // 隐藏每个部分
+            });
+            
+            // 显示选中的部分
+            document.getElementById(sectionId + '-section').style.display = 'block';
+            // 显示对应ID的部分
+            
+            // 更新导航按钮状态
+            document.querySelectorAll('.profile-nav-btn').forEach(btn => {
+                // 遍历所有导航按钮
+                btn.classList.remove('active');
+                // 移除激活状态
+            });
+            event.target.classList.add('active');
+            // 给当前点击的按钮添加激活状态
+        }
+        
+        // 更新设置
+        function updateSettings() {
+            // 更新用户设置的函数
+            const user = JSON.parse(localStorage.getItem('currentUser'));
+            // 获取当前用户
+            if (!user) return;
+            // 如果用户不存在，结束函数
+            
+            const newEmail = document.getElementById('settings-email').value;
+            // 获取新邮箱
+            const newPassword = document.getElementById('settings-new-password').value;
+            // 获取新密码
+            const confirmPassword = document.getElementById('settings-confirm-password').value;
+            // 获取确认密码
+            
+            // 验证输入
+            if (!newEmail) {
+                // 如果邮箱为空
+                alert('请输入邮箱');
+                // 显示提示
+                return;
+                // 结束函数
+            }
+            
+            if (newPassword && newPassword !== confirmPassword) {
+                // 如果输入了新密码但两次密码不一致
+                alert('两次输入的密码不一致');
+                // 显示提示
+                return;
+                // 结束函数
+            }
+            
+            // 更新用户数据
+            const users = JSON.parse(localStorage.getItem('users')) || [];
+            // 获取所有用户数据
+            const userIndex = users.findIndex(u => u.username === user.username);
+            // 查找当前用户的索引
+            
+            if (userIndex !== -1) {
+                // 如果找到用户
+                // 更新用户信息
+                users[userIndex].email = newEmail;
+                // 更新邮箱
+                if (newPassword) {
+                    // 如果输入了新密码
+                    users[userIndex].password = newPassword;
+                    // 更新密码
+                }
+                
+                // 保存更新
+                localStorage.setItem('users', JSON.stringify(users));
+                // 保存更新后的用户数据
+                
+                // 更新当前用户信息
+                user.email = newEmail;
+                // 更新当前用户对象的邮箱
+                localStorage.setItem('currentUser', JSON.stringify(user));
+                // 保存更新后的当前用户信息
+                
+                alert('设置已更新');
+                // 显示成功提示
+                window.location.reload();
+                // 重新加载页面
+            }
+        }
+        
+        // 退出登录
+        function logout() {
+            // 用户退出登录的函数
+            if (confirm('确定要退出登录吗？')) {
+                // 显示确认对话框
+                localStorage.removeItem('currentUser');
+                // 从本地存储移除当前用户信息
+                alert('已成功退出登录');
+                // 显示成功提示
+                window.location.href = 'index.html';
+                // 跳转到首页
+            }
+        }
+        
+        // 工具函数
+        function formatDate(dateString) {
+            // 格式化日期的函数
+            const date = new Date(dateString);
+            // 创建Date对象
+            return date.toLocaleDateString('zh-CN', {
+                // 返回本地化日期字符串
+                year: 'numeric',
+                // 显示完整年份
+                month: 'long',
+                // 显示完整月份名称
+                day: 'numeric'
+                // 显示日期数字
+            });
+        }
+    </script>
+    <!-- JavaScript代码结束 -->
+</body>
+<!-- 页面主体结束 -->
+</html>
+<!-- HTML文档结束 -->

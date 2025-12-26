@@ -1,0 +1,700 @@
+<!DOCTYPE html>
+<!-- 声明HTML5文档类型 -->
+<html lang="zh-CN">
+<!-- 根元素，设置语言为简体中文 -->
+<head>
+    <!-- 文档头部开始 -->
+    <meta charset="UTF-8">
+    <!-- 设置字符编码为UTF-8 -->
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <!-- 响应式视口设置，适配移动设备 -->
+    <title>动作库 - FitTrack</title>
+    <!-- 页面标题 -->
+    <link rel="stylesheet" href="css/main.css">
+    <!-- 引入主样式表 -->
+    <link rel="stylesheet" href="css/fitness-theme.css">
+    <!-- 引入健身主题样式表 -->
+    <style>
+        /* 内嵌CSS样式开始 - 动作库页面特有样式 */
+        
+        /* 动作库容器样式 */
+        .exercises-container {
+            display: grid;
+            /* 使用网格布局 */
+            grid-template-columns: 250px 1fr;
+            /* 两列布局：侧边栏250px，内容区自适应 */
+            gap: 30px;
+            /* 列间距30px */
+            margin-top: 30px;
+            /* 上边距30px */
+        }
+        
+        /* 侧边栏样式 */
+        .exercises-sidebar {
+            background: white;
+            /* 背景白色 */
+            border-radius: 15px;
+            /* 圆角15px */
+            padding: 20px;
+            /* 内边距20px */
+            box-shadow: 0 4px 20px rgba(0,0,0,0.1);
+            /* 阴影效果 */
+            height: fit-content;
+            /* 高度适应内容 */
+            position: sticky;
+            /* 粘性定位 */
+            top: 100px;
+            /* 距离顶部100px时变为粘性 */
+        }
+        
+        /* 主要内容区域样式 */
+        .exercises-content {
+            background: white;
+            /* 背景白色 */
+            border-radius: 15px;
+            /* 圆角15px */
+            padding: 20px;
+            /* 内边距20px */
+            box-shadow: 0 4px 20px rgba(0,0,0,0.1);
+            /* 阴影效果 */
+        }
+        
+        /* 动作网格布局 */
+        .exercises-grid {
+            display: grid;
+            /* 使用网格布局 */
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            /* 响应式网格：最小300px，自动填充 */
+            gap: 20px;
+            /* 网格间距20px */
+            margin-top: 20px;
+            /* 上边距20px */
+        }
+        
+        /* 动作卡片样式 */
+        .exercise-card {
+            background: #f9f9f9;
+            /* 浅灰色背景 */
+            border-radius: 10px;
+            /* 圆角10px */
+            padding: 20px;
+            /* 内边距20px */
+            border-left: 4px solid #4CAF50;
+            /* 左侧绿色边框 */
+            transition: all 0.3s;
+            /* 过渡效果0.3秒 */
+        }
+        
+        /* 动作卡片悬停效果 */
+        .exercise-card:hover {
+            transform: translateY(-5px);
+            /* 向上移动5px */
+            box-shadow: 0 8px 25px rgba(0,0,0,0.1);
+            /* 增加阴影效果 */
+        }
+        
+        /* 动作分类标签样式 */
+        .exercise-category {
+            display: inline-block;
+            /* 行内块元素 */
+            background: #4CAF50;
+            /* 绿色背景 */
+            color: white;
+            /* 白色文字 */
+            padding: 4px 12px;
+            /* 内边距 */
+            border-radius: 20px;
+            /* 圆角20px */
+            font-size: 12px;
+            /* 字体大小12px */
+            margin-bottom: 10px;
+            /* 下边距10px */
+        }
+        
+        /* 学号姓名显示样式 */
+        .student-info {
+            position: fixed;
+            /* 固定定位 */
+            bottom: 20px;
+            /* 距离底部20px */
+            right: 20px;
+            /* 距离右侧20px */
+            background: linear-gradient(135deg, #4CAF50, #2196F3);
+            /* 渐变背景 */
+            color: white;
+            /* 白色文字 */
+            padding: 10px 15px;
+            /* 内边距 */
+            border-radius: 10px;
+            /* 圆角10px */
+            font-size: 14px;
+            /* 字体大小14px */
+            z-index: 1000;
+            /* 层叠顺序 */
+            box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+            /* 阴影效果 */
+            font-weight: 500;
+            /* 字体粗细 */
+        }
+        
+        /* 响应式设计：屏幕宽度小于768px时 */
+        @media (max-width: 768px) {
+            .exercises-container {
+                grid-template-columns: 1fr;
+                /* 单列布局 */
+            }
+            
+            .exercises-sidebar {
+                position: static;
+                /* 取消粘性定位 */
+            }
+        }
+    </style>
+</head>
+<!-- 文档头部结束 -->
+
+<body>
+    <!-- 页面主体开始 -->
+    
+    <!-- 头部导航 -->
+    <header class="fitness-header">
+        <!-- 页头区域 -->
+        <div class="container">
+            <!-- 容器用于布局 -->
+            <div class="logo">
+                <!-- logo容器 -->
+                <span class="logo-icon">🏋️</span>
+                <!-- logo图标 -->
+                <span class="logo-text">FitTrack</span>
+                <!-- logo文字 -->
+            </div>
+            
+            <nav class="main-nav">
+                <!-- 主导航 -->
+                <a href="index.html" class="nav-link">首页</a>
+                <!-- 首页链接 -->
+                <a href="workout.html" class="nav-link">训练</a>
+                <!-- 训练页面链接 -->
+                <a href="exercises.html" class="nav-link active">动作库</a>
+                <!-- 动作库页面链接，当前激活状态 -->
+                <a href="profile.html" class="nav-link">我的</a>
+                <!-- 个人中心页面链接 -->
+            </nav>
+            
+            <div class="user-actions">
+                <!-- 用户操作区域 -->
+                <div class="user-info" id="user-info">
+                    <!-- 用户信息容器 -->
+                    <span class="user-greeting" id="user-greeting">你好</span>
+                    <!-- 用户问候语 -->
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- 主内容 -->
+    <main class="fitness-main">
+        <!-- 主要内容区域 -->
+        <div class="container">
+            <!-- 内容容器 -->
+            
+            <!-- 页面标题区域 -->
+            <div class="page-header">
+                <!-- 页面标题容器 -->
+                <h1>动作库</h1>
+                <!-- 主标题 -->
+                <p>查看所有训练动作，学习正确训练方法</p>
+                <!-- 副标题 -->
+            </div>
+
+            <!-- 动作库内容 -->
+            <div class="exercises-container">
+                <!-- 动作库主要容器 -->
+                
+                <!-- 侧边栏筛选 -->
+                <div class="exercises-sidebar">
+                    <!-- 侧边栏区域 -->
+                    <h3>筛选</h3>
+                    <!-- 侧边栏标题 -->
+                    <div class="search-box">
+                        <!-- 搜索框容器 -->
+                        <input type="text" id="exercise-search" placeholder="搜索动作..." 
+                               onkeyup="searchExercises()">
+                        <!-- 搜索输入框，按键弹起时触发搜索函数 -->
+                    </div>
+                    
+                    <div class="filter-section">
+                        <!-- 部位筛选区域 -->
+                        <h4>按部位</h4>
+                        <!-- 筛选标题 -->
+                        <div class="filter-options">
+                            <!-- 筛选选项容器 -->
+                            <button class="filter-btn active" data-category="all">全部</button>
+                            <!-- 全部按钮，默认激活状态 -->
+                            <button class="filter-btn" data-category="chest">胸部</button>
+                            <!-- 胸部筛选按钮 -->
+                            <button class="filter-btn" data-category="back">背部</button>
+                            <!-- 背部筛选按钮 -->
+                            <button class="filter-btn" data-category="legs">腿部</button>
+                            <!-- 腿部筛选按钮 -->
+                            <button class="filter-btn" data-category="shoulders">肩部</button>
+                            <!-- 肩部筛选按钮 -->
+                            <button class="filter-btn" data-category="arms">手臂</button>
+                            <!-- 手臂筛选按钮 -->
+                        </div>
+                    </div>
+                    
+                    <div class="filter-section">
+                        <!-- 器械筛选区域 -->
+                        <h4>按器械</h4>
+                        <!-- 筛选标题 -->
+                        <div class="filter-options">
+                            <!-- 筛选选项容器 -->
+                            <button class="filter-btn" data-equipment="all">全部</button>
+                            <!-- 全部按钮 -->
+                            <button class="filter-btn" data-equipment="barbell">杠铃</button>
+                            <!-- 杠铃筛选按钮 -->
+                            <button class="filter-btn" data-equipment="dumbbell">哑铃</button>
+                            <!-- 哑铃筛选按钮 -->
+                            <button class="filter-btn" data-equipment="bodyweight">自重</button>
+                            <!-- 自重筛选按钮 -->
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 主要内容 -->
+                <div class="exercises-content">
+                    <!-- 主要内容区域 -->
+                    <div class="exercises-grid" id="exercises-grid">
+                        <!-- 动作卡片网格容器，用于动态加载动作 -->
+                        <!-- 动态加载动作卡片 -->
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- 学号姓名显示 -->
+    <div class="student-info">
+        <!-- 学号姓名显示容器 -->
+        学号: 25216950138 | 姓名: 李志浩
+        <!-- 学号和姓名信息 -->
+    </div>
+
+    <!-- 页脚 -->
+    <footer class="fitness-footer">
+        <!-- 页脚区域 -->
+        <div class="container">
+            <!-- 容器用于布局 -->
+            <div class="footer-content">
+                <!-- 页脚内容 -->
+                <p>FitTrack - 你的个人健身助手</p>
+                <!-- 版权信息 -->
+                <p>Web编程技术大作业项目</p>
+                <!-- 项目说明 -->
+            </div>
+        </div>
+    </footer>
+
+    <!-- 脚本 -->
+    <script src="js/app.js"></script>
+    <!-- 引入主应用脚本 -->
+    <script src="js/auth.js"></script>
+    <!-- 引入认证相关脚本 -->
+    <script>
+        // JavaScript代码开始
+        
+        // 动作数据
+        const exercisesData = [
+            // 动作数据数组
+            {
+                id: 1,
+                // 动作ID
+                name: "平板卧推",
+                // 动作名称
+                category: "chest",
+                // 动作分类
+                equipment: "barbell",
+                // 所需器械
+                difficulty: "中级",
+                // 难度级别
+                description: "锻炼胸大肌的经典动作，主要刺激整个胸肌，同时也能锻炼到三角肌前束和肱三头肌。",
+                // 动作描述
+                muscles: ["胸大肌", "三角肌前束", "肱三头肌"],
+                // 目标肌群数组
+                steps: [
+                    // 动作步骤数组
+                    "仰卧在平板凳上，双脚踩实地面",
+                    "握住杠铃，双手间距略宽于肩",
+                    "缓慢下放杠铃至胸部",
+                    "爆发力推起至起始位置"
+                ]
+            },
+            {
+                id: 2,
+                // 动作ID
+                name: "上斜哑铃卧推",
+                // 动作名称
+                category: "chest",
+                // 动作分类
+                equipment: "dumbbell",
+                // 所需器械
+                difficulty: "中级",
+                // 难度级别
+                description: "主要针对上胸部，哑铃可以提供更大的动作幅度和独立性。",
+                // 动作描述
+                muscles: ["上胸部", "三角肌前束"],
+                // 目标肌群数组
+                steps: [
+                    // 动作步骤数组
+                    "调整凳子角度至30-45度",
+                    "双手持哑铃，手心向前",
+                    "缓慢下放哑铃至胸部两侧",
+                    "推起哑铃至起始位置"
+                ]
+            },
+            {
+                id: 3,
+                // 动作ID
+                name: "引体向上",
+                // 动作名称
+                category: "back",
+                // 动作分类
+                equipment: "bodyweight",
+                // 所需器械
+                difficulty: "中级",
+                // 难度级别
+                description: "锻炼背部的王牌动作，主要刺激背阔肌，同时也能锻炼手臂和核心力量。",
+                // 动作描述
+                muscles: ["背阔肌", "肱二头肌", "斜方肌"],
+                // 目标肌群数组
+                steps: [
+                    // 动作步骤数组
+                    "双手握杆，握距略宽于肩",
+                    "身体自然下垂，肩胛骨下沉",
+                    "发力将身体向上拉起",
+                    "缓慢下放身体至起始位置"
+                ]
+            },
+            {
+                id: 4,
+                // 动作ID
+                name: "深蹲",
+                // 动作名称
+                category: "legs",
+                // 动作分类
+                equipment: "barbell",
+                // 所需器械
+                difficulty: "中级",
+                // 难度级别
+                description: "腿部训练之王，可以锻炼整个下半身肌肉，同时也能提高全身力量。",
+                // 动作描述
+                muscles: ["股四头肌", "臀大肌", "腘绳肌"],
+                // 目标肌群数组
+                steps: [
+                    // 动作步骤数组
+                    "将杠铃放在斜方肌上",
+                    "双脚与肩同宽，脚尖稍外展",
+                    "保持背部挺直，缓慢下蹲",
+                    "发力站起至起始位置"
+                ]
+            },
+            {
+                id: 5,
+                // 动作ID
+                name: "硬拉",
+                // 动作名称
+                category: "legs",
+                // 动作分类
+                equipment: "barbell",
+                // 所需器械
+                difficulty: "高级",
+                // 难度级别
+                description: "全身力量训练动作，主要锻炼后链肌肉，是提高整体力量的重要动作。",
+                // 动作描述
+                muscles: ["臀大肌", "腘绳肌", "下背部"],
+                // 目标肌群数组
+                steps: [
+                    // 动作步骤数组
+                    "双脚与髋同宽，靠近杠铃",
+                    "俯身握住杠铃，背部挺直",
+                    "保持背部挺直，将杠铃拉起",
+                    "缓慢下放杠铃至地面"
+                ]
+            }
+        ];
+        
+        // 页面初始化
+        document.addEventListener('DOMContentLoaded', function() {
+            // 当DOM内容加载完成后执行
+            console.log('动作库页面加载完成');
+            // 控制台输出日志
+            
+            // 检查登录状态
+            checkLoginStatus();
+            
+            // 加载动作列表
+            loadExercises();
+            
+            // 绑定筛选事件
+            bindFilterEvents();
+            
+            // 显示学号姓名
+            document.querySelector('.student-info').innerHTML = 
+                '学号: 25216950138 | 姓名: 李志浩';
+            // 设置学号姓名显示内容
+        });
+        
+        // 检查登录状态
+        function checkLoginStatus() {
+            // 检查用户登录状态的函数
+            const user = JSON.parse(localStorage.getItem('currentUser'));
+            // 从本地存储获取当前用户信息
+            const greeting = document.getElementById('user-greeting');
+            // 获取问候语元素
+            
+            if (user) {
+                // 如果用户已登录
+                greeting.textContent = `你好，${user.username}`;
+                // 设置个性化问候语
+            } else {
+                // 如果用户未登录
+                greeting.textContent = '请先登录';
+                // 设置默认问候语
+            }
+        }
+        
+        // 加载动作列表
+        function loadExercises() {
+            // 加载动作列表到页面的函数
+            const container = document.getElementById('exercises-grid');
+            // 获取动作网格容器元素
+            container.innerHTML = exercisesData.map(exercise => `
+                <!-- 使用模板字符串生成动作卡片HTML -->
+                <div class="exercise-card" data-category="${exercise.category}" data-equipment="${exercise.equipment}">
+                    <!-- 动作卡片，设置自定义数据属性 -->
+                    <div class="exercise-category">${exercise.category}</div>
+                    <!-- 动作分类标签 -->
+                    <h3>${exercise.name}</h3>
+                    <!-- 动作名称 -->
+                    <div class="exercise-meta">
+                        <!-- 动作元信息 -->
+                        <span>器械: ${exercise.equipment}</span>
+                        <!-- 器械类型 -->
+                        <span>难度: ${exercise.difficulty}</span>
+                        <!-- 难度级别 -->
+                    </div>
+                    <p class="exercise-desc">${exercise.description}</p>
+                    <!-- 动作描述 -->
+                    <div class="exercise-muscles">
+                        <!-- 目标肌群区域 -->
+                        <strong>目标肌群:</strong>
+                        <!-- 标题 -->
+                        <div class="muscle-tags">
+                            <!-- 肌群标签容器 -->
+                            ${exercise.muscles.map(muscle => 
+                                // 遍历肌群数组生成标签
+                                `<span class="muscle-tag">${muscle}</span>`
+                                // 单个肌群标签
+                            ).join('')}
+                            <!-- 将数组转换为字符串 -->
+                        </div>
+                    </div>
+                    <div class="exercise-actions">
+                        <!-- 动作操作按钮区域 -->
+                        <button class="btn-primary" onclick="addToWorkout(${exercise.id})">添加到训练</button>
+                        <!-- 添加到训练计划按钮，点击调用addToWorkout函数 -->
+                        <button class="btn-secondary" onclick="showExerciseDetail(${exercise.id})">查看详情</button>
+                        <!-- 查看详情按钮，点击调用showExerciseDetail函数 -->
+                    </div>
+                </div>
+            `).join('');
+            // 将数组转换为HTML字符串并设置容器内容
+        }
+        
+        // 搜索动作
+        function searchExercises() {
+            // 搜索动作的函数
+            const searchTerm = document.getElementById('exercise-search').value.toLowerCase();
+            // 获取搜索框的值并转换为小写
+            const cards = document.querySelectorAll('.exercise-card');
+            // 获取所有动作卡片元素
+            
+            cards.forEach(card => {
+                // 遍历每个卡片
+                const name = card.querySelector('h3').textContent.toLowerCase();
+                // 获取动作名称并转换为小写
+                const desc = card.querySelector('.exercise-desc').textContent.toLowerCase();
+                // 获取动作描述并转换为小写
+                
+                if (name.includes(searchTerm) || desc.includes(searchTerm)) {
+                    // 如果名称或描述包含搜索词
+                    card.style.display = 'block';
+                    // 显示卡片
+                } else {
+                    // 如果不包含搜索词
+                    card.style.display = 'none';
+                    // 隐藏卡片
+                }
+            });
+        }
+        
+        // 绑定筛选事件
+        function bindFilterEvents() {
+            // 绑定筛选按钮事件的函数
+            // 部位筛选
+            const categoryBtns = document.querySelectorAll('[data-category]');
+            // 获取所有部位筛选按钮
+            categoryBtns.forEach(btn => {
+                // 遍历每个按钮
+                btn.addEventListener('click', function() {
+                    // 添加点击事件监听器
+                    categoryBtns.forEach(b => b.classList.remove('active'));
+                    // 移除所有按钮的激活状态
+                    this.classList.add('active');
+                    // 给当前点击的按钮添加激活状态
+                    
+                    const category = this.dataset.category;
+                    // 获取按钮的数据类别
+                    filterExercises(category, 'category');
+                    // 调用筛选函数
+                });
+            });
+            
+            // 器械筛选
+            const equipmentBtns = document.querySelectorAll('[data-equipment]');
+            // 获取所有器械筛选按钮
+            equipmentBtns.forEach(btn => {
+                // 遍历每个按钮
+                btn.addEventListener('click', function() {
+                    // 添加点击事件监听器
+                    equipmentBtns.forEach(b => b.classList.remove('active'));
+                    // 移除所有按钮的激活状态
+                    this.classList.add('active');
+                    // 给当前点击的按钮添加激活状态
+                    
+                    const equipment = this.dataset.equipment;
+                    // 获取按钮的数据器械类型
+                    filterExercises(equipment, 'equipment');
+                    // 调用筛选函数
+                });
+            });
+        }
+        
+        // 筛选动作
+        function filterExercises(value, type) {
+            // 根据筛选条件过滤动作的函数
+            const cards = document.querySelectorAll('.exercise-card');
+            // 获取所有动作卡片
+            
+            cards.forEach(card => {
+                // 遍历每个卡片
+                if (value === 'all') {
+                    // 如果选择"全部"
+                    card.style.display = 'block';
+                    // 显示所有卡片
+                } else if (card.dataset[type] === value) {
+                    // 如果卡片的数据属性匹配筛选条件
+                    card.style.display = 'block';
+                    // 显示卡片
+                } else {
+                    // 如果不匹配筛选条件
+                    card.style.display = 'none';
+                    // 隐藏卡片
+                }
+            });
+        }
+        
+        // 添加到训练计划
+        function addToWorkout(exerciseId) {
+            // 将动作添加到训练计划的函数
+            const user = JSON.parse(localStorage.getItem('currentUser'));
+            // 获取当前用户
+            
+            if (!user) {
+                // 如果用户未登录
+                alert('请先登录再添加动作到训练计划');
+                // 显示提示
+                return;
+                // 结束函数执行
+            }
+            
+            const exercise = exercisesData.find(e => e.id === exerciseId);
+            // 根据ID查找动作
+            if (exercise) {
+                // 如果找到动作
+                // 保存到本地存储
+                const pendingExercises = JSON.parse(localStorage.getItem('pendingExercises') || '[]');
+                // 获取待添加动作列表，如果不存在则使用空数组
+                pendingExercises.push(exercise);
+                // 将当前动作添加到列表
+                localStorage.setItem('pendingExercises', JSON.stringify(pendingExercises));
+                // 保存到本地存储
+                
+                alert(`"${exercise.name}" 已添加到训练计划`);
+                // 显示成功提示
+                
+                // 跳转到训练页面
+                window.location.href = 'workout.html';
+                // 跳转到训练页面
+            }
+        }
+        
+        // 显示动作详情
+        function showExerciseDetail(exerciseId) {
+            // 显示动作详细信息的函数
+            const exercise = exercisesData.find(e => e.id === exerciseId);
+            // 根据ID查找动作
+            if (exercise) {
+                // 如果找到动作
+                const detailHTML = `
+                    <!-- 动作详情HTML模板 -->
+                    <h2>${exercise.name}</h2>
+                    <!-- 动作名称 -->
+                    <div class="exercise-detail-meta">
+                        <!-- 动作元信息 -->
+                        <span>部位: ${exercise.category}</span>
+                        <!-- 部位 -->
+                        <span>器械: ${exercise.equipment}</span>
+                        <!-- 器械 -->
+                        <span>难度: ${exercise.difficulty}</span>
+                        <!-- 难度 -->
+                    </div>
+                    <p>${exercise.description}</p>
+                    <!-- 描述 -->
+                    <h3>目标肌群</h3>
+                    <!-- 目标肌群标题 -->
+                    <div class="muscle-list">
+                        <!-- 肌群列表 -->
+                        ${exercise.muscles.map(muscle => `<span class="muscle-item">${muscle}</span>`).join('')}
+                        <!-- 生成肌群标签 -->
+                    </div>
+                    <h3>动作步骤</h3>
+                    <!-- 动作步骤标题 -->
+                    <ol>
+                        <!-- 有序列表 -->
+                        ${exercise.steps.map(step => `<li>${step}</li>`).join('')}
+                        <!-- 生成步骤列表项 -->
+                    </ol>
+                `;
+                // 实际项目中这里可能会用模态框显示详情，现在用alert代替
+                
+                alert(exercise.name + ' - 详细说明:\n\n' + 
+                      // 显示动作名称
+                      exercise.description + '\n\n' +
+                      // 显示描述
+                      '目标肌群: ' + exercise.muscles.join(', ') + '\n\n' +
+                      // 显示目标肌群
+                      '动作步骤:\n' + 
+                      // 显示步骤标题
+                      exercise.steps.map((step, i) => `${i+1}. ${step}`).join('\n'));
+                      // 格式化显示步骤，添加序号
+            }
+        }
+    </script>
+    <!-- JavaScript代码结束 -->
+    
+</body>
+<!-- 页面主体结束 -->
+</html>
+<!-- HTML文档结束 -->

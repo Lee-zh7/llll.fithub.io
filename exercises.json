@@ -1,0 +1,29 @@
+{
+  "exercises": [
+    {
+      "id": 1,
+      "name": "平板卧推",
+      "category": "chest",
+      "categoryName": "胸部",
+      "primaryMuscles": ["胸大肌"],
+      "secondaryMuscles": ["三角肌前束", "肱三头肌"],
+      "equipment": "barbell",
+      "equipmentName": "杠铃",
+      "difficulty": "intermediate",
+      "difficultyName": "中级",
+      "description": "平板卧推是锻炼胸大肌的经典复合动作，主要刺激整个胸肌，同时也能锻炼到三角肌前束和肱三头肌。",
+      "instructions": [
+        "仰卧在平板凳上，双脚踩实地面，臀部、上背部和头部紧贴凳面",
+        "握住杠铃，双手间距略宽于肩，手肘与身体呈约45度角",
+        "缓慢下放杠铃至胸部，保持手肘在手腕正下方",
+        "爆发力推起杠铃至起始位置，感受胸肌收缩"
+      ],
+      "tips": [
+        "保持肩胛骨收紧，避免耸肩",
+        "不要过度弓背，保持臀部接触凳面",
+        "控制下放速度，不要快速下落",
+        "重量不要过大，确保动作标准"
+      ]
+    }
+  ]
+}

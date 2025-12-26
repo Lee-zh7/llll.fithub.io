@@ -1,0 +1,903 @@
+<!DOCTYPE html>
+<!-- 声明HTML5文档类型 -->
+<html lang="zh-CN">
+<!-- 根元素，设置语言为简体中文 -->
+<head>
+    <!-- 文档头部开始 -->
+    <meta charset="UTF-8">
+    <!-- 设置字符编码为UTF-8 -->
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <!-- 响应式视口设置，适配移动设备 -->
+    <title>训练计划 - FitTrack</title>
+    <!-- 页面标题 -->
+    <link rel="stylesheet" href="css/main.css">
+    <!-- 引入主样式表 -->
+    <link rel="stylesheet" href="css/fitness-theme.css">
+    <!-- 引入健身主题样式表 -->
+    <style>
+        /* 内嵌CSS样式开始 - 训练页面特有样式 */
+        
+        /* 训练计划器容器样式 */
+        .workout-planner {
+            display: grid;
+            /* 使用网格布局 */
+            grid-template-columns: 300px 1fr;
+            /* 两列布局：左侧300px，右侧自适应 */
+            gap: 30px;
+            /* 列间距30px */
+            margin-top: 30px;
+            /* 上边距30px */
+        }
+        
+        /* 动作选择器样式（左侧面板） */
+        .exercise-selector {
+            background: white;
+            /* 白色背景 */
+            border-radius: 15px;
+            /* 圆角15px */
+            padding: 20px;
+            /* 内边距20px */
+            box-shadow: 0 4px 20px rgba(0,0,0,0.1);
+            /* 阴影效果 */
+            height: fit-content;
+            /* 高度适应内容 */
+            position: sticky;
+            /* 粘性定位 */
+            top: 100px;
+            /* 距离顶部100px时变为粘性 */
+        }
+        
+        /* 训练计划区域样式（右侧面板） */
+        .workout-plan {
+            background: white;
+            /* 白色背景 */
+            border-radius: 15px;
+            /* 圆角15px */
+            padding: 20px;
+            /* 内边距20px */
+            box-shadow: 0 4px 20px rgba(0,0,0,0.1);
+            /* 阴影效果 */
+        }
+        
+        /* 训练动作列表容器 */
+        .workout-exercises {
+            min-height: 200px;
+            /* 最小高度200px */
+            margin-bottom: 30px;
+            /* 下边距30px */
+        }
+        
+        /* 单个训练动作项样式 */
+        .workout-exercise-item {
+            background: #f9f9f9;
+            /* 浅灰色背景 */
+            border-radius: 10px;
+            /* 圆角10px */
+            padding: 15px;
+            /* 内边距15px */
+            margin-bottom: 15px;
+            /* 下边距15px */
+            border-left: 4px solid #4CAF50;
+            /* 左侧绿色边框 */
+        }
+        
+        /* 动作详情网格布局 */
+        .exercise-details {
+            display: grid;
+            /* 使用网格布局 */
+            grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+            /* 响应式网格：最小120px，自动填充 */
+            gap: 10px;
+            /* 网格间距10px */
+            margin-top: 10px;
+            /* 上边距10px */
+        }
+        
+        /* 详情项样式 */
+        .detail-item {
+            display: flex;
+            /* 使用弹性布局 */
+            flex-direction: column;
+            /* 垂直方向排列 */
+        }
+        
+        /* 详情项标签样式 */
+        .detail-item label {
+            font-size: 12px;
+            /* 字体大小12px */
+            color: #666;
+            /* 灰色文字 */
+            margin-bottom: 5px;
+            /* 下边距5px */
+        }
+        
+        /* 详情项输入框样式 */
+        .detail-item input {
+            padding: 8px;
+            /* 内边距8px */
+            border: 1px solid #ddd;
+            /* 边框 */
+            border-radius: 5px;
+            /* 圆角5px */
+        }
+        
+        /* 训练控制按钮区域 */
+        .workout-controls {
+            display: flex;
+            /* 使用弹性布局 */
+            gap: 15px;
+            /* 按钮间距15px */
+            justify-content: flex-end;
+            /* 右对齐 */
+            margin-top: 20px;
+            /* 上边距20px */
+        }
+        
+        /* 学号姓名显示样式 */
+        .student-info {
+            position: fixed;
+            /* 固定定位 */
+            bottom: 20px;
+            /* 距离底部20px */
+            right: 20px;
+            /* 距离右侧20px */
+            background: linear-gradient(135deg, #4CAF50, #2196F3);
+            /* 渐变背景 */
+            color: white;
+            /* 白色文字 */
+            padding: 10px 15px;
+            /* 内边距 */
+            border-radius: 10px;
+            /* 圆角10px */
+            font-size: 14px;
+            /* 字体大小14px */
+            z-index: 1000;
+            /* 层叠顺序 */
+            box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+            /* 阴影效果 */
+            font-weight: 500;
+            /* 字体粗细 */
+        }
+        
+        /* 响应式设计：屏幕宽度小于768px时 */
+        @media (max-width: 768px) {
+            .workout-planner {
+                grid-template-columns: 1fr;
+                /* 单列布局 */
+            }
+            
+            .exercise-selector {
+                position: static;
+                /* 取消粘性定位 */
+            }
+        }
+    </style>
+</head>
+<!-- 文档头部结束 -->
+
+<body>
+    <!-- 页面主体开始 -->
+    
+    <!-- 头部导航 -->
+    <header class="fitness-header">
+        <!-- 页头区域 -->
+        <div class="container">
+            <!-- 容器用于布局 -->
+            <div class="logo">
+                <!-- logo容器 -->
+                <span class="logo-icon">🏋️</span>
+                <!-- logo图标 -->
+                <span class="logo-text">FitTrack</span>
+                <!-- logo文字 -->
+            </div>
+            
+            <nav class="main-nav">
+                <!-- 主导航 -->
+                <a href="index.html" class="nav-link">首页</a>
+                <!-- 首页链接 -->
+                <a href="workout.html" class="nav-link active">训练</a>
+                <!-- 训练页面链接，当前激活状态 -->
+                <a href="exercises.html" class="nav-link">动作库</a>
+                <!-- 动作库页面链接 -->
+                <a href="profile.html" class="nav-link">我的</a>
+                <!-- 个人中心页面链接 -->
+            </nav>
+            
+            <div class="user-actions">
+                <!-- 用户操作区域 -->
+                <div class="user-info" id="user-info">
+                    <!-- 用户信息容器 -->
+                    <span class="user-greeting" id="user-greeting">你好</span>
+                    <!-- 用户问候语 -->
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- 主内容 -->
+    <main class="fitness-main">
+        <!-- 主要内容区域 -->
+        <div class="container">
+            <!-- 内容容器 -->
+            
+            <!-- 页面标题区域 -->
+            <div class="page-header">
+                <!-- 页面标题容器 -->
+                <h1>训练计划</h1>
+                <!-- 主标题 -->
+                <p>创建和管理你的个性化训练计划</p>
+                <!-- 副标题 -->
+            </div>
+
+            <!-- 训练计划创建器 -->
+            <div class="workout-planner">
+                <!-- 训练计划主要容器 -->
+                
+                <!-- 左侧：动作选择 -->
+                <div class="exercise-selector">
+                    <!-- 动作选择器面板 -->
+                    <h3>选择动作</h3>
+                    <!-- 面板标题 -->
+                    <div class="search-box">
+                        <!-- 搜索框容器 -->
+                        <input type="text" id="exercise-search" placeholder="搜索动作..." 
+                               onkeyup="searchExercises()">
+                        <!-- 搜索输入框，按键弹起时触发搜索函数 -->
+                    </div>
+                    
+                    <div class="category-tabs">
+                        <!-- 分类标签页 -->
+                        <button class="category-btn active" onclick="filterExercises('all')">全部</button>
+                        <!-- 全部按钮，默认激活 -->
+                        <button class="category-btn" onclick="filterExercises('chest')">胸部</button>
+                        <!-- 胸部筛选按钮 -->
+                        <button class="category-btn" onclick="filterExercises('back')">背部</button>
+                        <!-- 背部筛选按钮 -->
+                        <button class="category-btn" onclick="filterExercises('legs')">腿部</button>
+                        <!-- 腿部筛选按钮 -->
+                    </div>
+                    
+                    <div class="exercise-list" id="exercise-list">
+                        <!-- 动作列表容器，用于动态加载动作 -->
+                        <!-- 动态加载动作列表 -->
+                    </div>
+                </div>
+
+                <!-- 右侧：训练计划 -->
+                <div class="workout-plan">
+                    <!-- 训练计划面板 -->
+                    <div class="workout-header">
+                        <!-- 训练计划头部 -->
+                        <input type="text" id="workout-name" value="我的训练计划" 
+                               class="workout-title-input">
+                        <!-- 训练计划名称输入框 -->
+                        <div class="workout-meta">
+                            <!-- 训练元信息 -->
+                            <select id="workout-type">
+                                <!-- 训练类型选择框 -->
+                                <option value="strength">力量训练</option>
+                                <!-- 力量训练选项 -->
+                                <option value="hiit">HIIT训练</option>
+                                <!-- HIIT训练选项 -->
+                                <option value="cardio">有氧训练</option>
+                                <!-- 有氧训练选项 -->
+                            </select>
+                            <input type="number" id="workout-duration" value="60" min="10" max="180">
+                            <!-- 训练时长输入框 -->
+                            <span>分钟</span>
+                            <!-- 单位标签 -->
+                        </div>
+                    </div>
+                    
+                    <!-- 训练动作列表 -->
+                    <div class="workout-exercises" id="workout-exercises">
+                        <!-- 训练动作列表容器 -->
+                        <div class="empty-state">
+                            <!-- 空状态显示 -->
+                            <div class="empty-icon">💪</div>
+                            <!-- 空状态图标 -->
+                            <h3>暂无动作</h3>
+                            <!-- 空状态标题 -->
+                            <p>从左侧选择动作添加到训练计划</p>
+                            <!-- 空状态提示 -->
+                        </div>
+                    </div>
+                    
+                    <!-- 训练控制按钮 -->
+                    <div class="workout-controls">
+                        <!-- 控制按钮区域 -->
+                        <button class="btn-secondary" onclick="clearWorkout()">清空计划</button>
+                        <!-- 清空计划按钮 -->
+                        <button class="btn-primary" onclick="saveWorkout()">保存计划</button>
+                        <!-- 保存计划按钮 -->
+                        <button class="btn-primary" id="start-workout-btn" 
+                                onclick="startWorkoutSession()">开始训练</button>
+                        <!-- 开始训练按钮 -->
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- 学号姓名显示 -->
+    <div class="student-info">
+        <!-- 学号姓名显示容器 -->
+        学号: 25216950138 | 姓名:李志浩
+        <!-- 学号和姓名信息 -->
+    </div>
+
+    <!-- 页脚 -->
+    <footer class="fitness-footer">
+        <!-- 页脚区域 -->
+        <div class="container">
+            <!-- 容器用于布局 -->
+            <div class="footer-content">
+                <!-- 页脚内容 -->
+                <p>FitTrack - 你的个人健身助手</p>
+                <!-- 版权信息 -->
+                <p>Web编程技术大作业项目</p>
+                <!-- 项目说明 -->
+            </div>
+        </div>
+    </footer>
+
+    <!-- 脚本 -->
+    <script src="js/app.js"></script>
+    <!-- 引入主应用脚本 -->
+    <script src="js/auth.js"></script>
+    <!-- 引入认证相关脚本 -->
+    <script>
+        // JavaScript代码开始
+        
+        // 训练计划数据（全局变量）
+        let currentWorkout = {
+            // 当前训练计划对象
+            name: "我的训练计划",
+            // 训练计划名称
+            type: "strength",
+            // 训练类型
+            duration: 60,
+            // 训练时长（分钟）
+            exercises: []
+            // 训练动作数组
+        };
+        
+        // 动作数据
+        const exercisesData = [
+            // 动作数据数组
+            {
+                id: 1,
+                // 动作ID
+                name: "平板卧推",
+                // 动作名称
+                category: "chest",
+                // 动作分类
+                description: "锻炼胸大肌的经典动作",
+                // 动作描述
+                equipment: "杠铃",
+                // 所需器械
+                difficulty: "中级"
+                // 难度级别
+            },
+            {
+                id: 2,
+                // 动作ID
+                name: "上斜哑铃卧推",
+                // 动作名称
+                category: "chest",
+                // 动作分类
+                description: "针对上胸部的训练",
+                // 动作描述
+                equipment: "哑铃",
+                // 所需器械
+                difficulty: "中级"
+                // 难度级别
+            },
+            {
+                id: 3,
+                // 动作ID
+                name: "引体向上",
+                // 动作名称
+                category: "back",
+                // 动作分类
+                description: "背部训练王牌动作",
+                // 动作描述
+                equipment: "单杠",
+                // 所需器械
+                difficulty: "中级"
+                // 难度级别
+            },
+            {
+                id: 4,
+                // 动作ID
+                name: "杠铃划船",
+                // 动作名称
+                category: "back",
+                // 动作分类
+                description: "增加背部厚度的动作",
+                // 动作描述
+                equipment: "杠铃",
+                // 所需器械
+                difficulty: "中级"
+                // 难度级别
+            },
+            {
+                id: 5,
+                // 动作ID
+                name: "深蹲",
+                // 动作名称
+                category: "legs",
+                // 动作分类
+                description: "腿部训练之王",
+                // 动作描述
+                equipment: "杠铃",
+                // 所需器械
+                difficulty: "中级"
+                // 难度级别
+            },
+            {
+                id: 6,
+                // 动作ID
+                name: "硬拉",
+                // 动作名称
+                category: "legs",
+                // 动作分类
+                description: "全身力量训练动作",
+                // 动作描述
+                equipment: "杠铃",
+                // 所需器械
+                difficulty: "高级"
+                // 难度级别
+            }
+        ];
+        
+        // 页面初始化
+        document.addEventListener('DOMContentLoaded', function() {
+            // 当DOM内容加载完成后执行
+            console.log('训练页面加载完成');
+            // 控制台输出日志
+            
+            // 检查登录状态
+            checkLoginStatus();
+            
+            // 加载动作列表
+            loadExercises();
+            
+            // 加载已有的训练计划
+            loadSavedWorkout();
+            
+            // 显示学号姓名
+            document.querySelector('.student-info').innerHTML = 
+                '学号: 25216950138 | 姓名: 李志浩';
+            // 设置学号姓名显示内容
+        });
+        
+        // 检查登录状态
+        function checkLoginStatus() {
+            // 检查用户登录状态的函数
+            const user = JSON.parse(localStorage.getItem('currentUser'));
+            // 从本地存储获取当前用户信息
+            const greeting = document.getElementById('user-greeting');
+            // 获取问候语元素
+            
+            if (user) {
+                // 如果用户已登录
+                greeting.textContent = `你好，${user.username}`;
+                // 设置个性化问候语
+            } else {
+                // 如果用户未登录
+                greeting.textContent = '请先登录';
+                // 设置默认问候语
+                // 如果未登录，可以引导用户去登录
+                setTimeout(() => {
+                    // 延迟1秒执行
+                    if (!user) {
+                        // 如果仍然未登录
+                        if (confirm('请先登录才能创建训练计划，是否前往登录？')) {
+                            // 显示确认对话框
+                            window.location.href = 'login.html';
+                            // 跳转到登录页面
+                        }
+                    }
+                }, 1000);
+                // 1秒后执行
+            }
+        }
+        
+        // 加载动作列表
+        function loadExercises() {
+            // 加载动作列表到左侧面板的函数
+            const container = document.getElementById('exercise-list');
+            // 获取动作列表容器
+            container.innerHTML = exercisesData.map(exercise => `
+                <!-- 使用模板字符串生成动作项HTML -->
+                <div class="exercise-item" data-id="${exercise.id}" data-category="${exercise.category}">
+                    <!-- 动作项容器，设置自定义数据属性 -->
+                    <div class="exercise-info">
+                        <!-- 动作信息区域 -->
+                        <h4>${exercise.name}</h4>
+                        <!-- 动作名称 -->
+                        <p>${exercise.description}</p>
+                        <!-- 动作描述 -->
+                        <div class="exercise-tags">
+                            <!-- 动作标签区域 -->
+                            <span class="tag">${exercise.equipment}</span>
+                            <!-- 器械标签 -->
+                            <span class="tag">${exercise.difficulty}</span>
+                            <!-- 难度标签 -->
+                        </div>
+                    </div>
+                    <button class="add-exercise-btn" onclick="addExerciseToWorkout(${exercise.id})">
+                        <!-- 添加按钮，点击调用添加函数 -->
+                        添加
+                    </button>
+                </div>
+            `).join('');
+            // 将数组转换为HTML字符串并设置容器内容
+        }
+        
+        // 搜索动作
+        function searchExercises() {
+            // 根据关键词搜索动作的函数
+            const searchTerm = document.getElementById('exercise-search').value.toLowerCase();
+            // 获取搜索框的值并转换为小写
+            const items = document.querySelectorAll('.exercise-item');
+            // 获取所有动作项
+            
+            items.forEach(item => {
+                // 遍历每个动作项
+                const name = item.querySelector('h4').textContent.toLowerCase();
+                // 获取动作名称并转换为小写
+                const description = item.querySelector('p').textContent.toLowerCase();
+                // 获取动作描述并转换为小写
+                
+                if (name.includes(searchTerm) || description.includes(searchTerm)) {
+                    // 如果名称或描述包含搜索词
+                    item.style.display = 'flex';
+                    // 显示该项
+                } else {
+                    // 如果不包含搜索词
+                    item.style.display = 'none';
+                    // 隐藏该项
+                }
+            });
+        }
+        
+        // 过滤动作
+        function filterExercises(category) {
+            // 根据分类过滤动作的函数
+            const items = document.querySelectorAll('.exercise-item');
+            // 获取所有动作项
+            const buttons = document.querySelectorAll('.category-btn');
+            // 获取所有分类按钮
+            
+            // 更新按钮状态
+            buttons.forEach(btn => btn.classList.remove('active'));
+            // 移除所有按钮的激活状态
+            event.target.classList.add('active');
+            // 给当前点击的按钮添加激活状态
+            
+            // 过滤显示
+            items.forEach(item => {
+                // 遍历每个动作项
+                if (category === 'all' || item.dataset.category === category) {
+                    // 如果选择"全部"或分类匹配
+                    item.style.display = 'flex';
+                    // 显示该项
+                } else {
+                    // 如果分类不匹配
+                    item.style.display = 'none';
+                    // 隐藏该项
+                }
+            });
+        }
+        
+        // 添加动作到训练计划
+        function addExerciseToWorkout(exerciseId) {
+            // 将动作添加到当前训练计划的函数
+            const exercise = exercisesData.find(e => e.id === exerciseId);
+            // 根据ID查找动作
+            if (!exercise) return;
+            // 如果找不到动作，结束函数
+            
+            const existingIndex = currentWorkout.exercises.findIndex(e => e.id === exerciseId);
+            // 检查该动作是否已经在训练计划中
+            
+            if (existingIndex === -1) {
+                // 如果不在训练计划中
+                currentWorkout.exercises.push({
+                    // 将动作添加到训练计划数组
+                    ...exercise,
+                    // 使用扩展运算符复制动作属性
+                    sets: 3,
+                    // 默认组数
+                    reps: 10,
+                    // 默认次数
+                    weight: 0,
+                    // 默认重量
+                    rest: 60
+                    // 默认休息时间（秒）
+                });
+            }
+            
+            updateWorkoutDisplay();
+            // 更新训练计划显示
+        }
+        
+        // 从训练计划中移除动作
+        function removeExerciseFromWorkout(exerciseId) {
+            // 从训练计划中移除动作的函数
+            const index = currentWorkout.exercises.findIndex(e => e.id === exerciseId);
+            // 查找动作在训练计划中的索引
+            if (index !== -1) {
+                // 如果找到动作
+                currentWorkout.exercises.splice(index, 1);
+                // 从数组中移除该动作
+                updateWorkoutDisplay();
+                // 更新训练计划显示
+            }
+        }
+        
+        // 更新训练计划显示
+        function updateWorkoutDisplay() {
+            // 更新右侧训练计划显示的函数
+            const container = document.getElementById('workout-exercises');
+            // 获取训练动作列表容器
+            
+            if (currentWorkout.exercises.length === 0) {
+                // 如果训练计划中没有动作
+                container.innerHTML = `
+                    <div class="empty-state">
+                        <!-- 空状态容器 -->
+                        <div class="empty-icon">💪</div>
+                        <!-- 空状态图标 -->
+                        <h3>暂无动作</h3>
+                        <!-- 空状态标题 -->
+                        <p>从左侧选择动作添加到训练计划</p>
+                        <!-- 空状态提示 -->
+                    </div>
+                `;
+                // 设置空状态显示
+            } else {
+                // 如果训练计划中有动作
+                container.innerHTML = currentWorkout.exercises.map((exercise, index) => `
+                    <!-- 使用模板字符串生成训练动作项HTML -->
+                    <div class="workout-exercise-item" data-id="${exercise.id}">
+                        <!-- 训练动作项容器 -->
+                        <div class="exercise-header">
+                            <!-- 动作头部区域 -->
+                            <div class="exercise-title">
+                                <!-- 动作标题区域 -->
+                                <span class="exercise-number">${index + 1}.</span>
+                                <!-- 动作序号 -->
+                                <h4>${exercise.name}</h4>
+                                <!-- 动作名称 -->
+                            </div>
+                            <button class="remove-exercise-btn" 
+                                    onclick="removeExerciseFromWorkout(${exercise.id})">×</button>
+                            <!-- 移除按钮，点击调用移除函数 -->
+                        </div>
+                        
+                        <div class="exercise-details">
+                            <!-- 动作详情设置区域 -->
+                            <div class="detail-item">
+                                <!-- 组数设置 -->
+                                <label>组数</label>
+                                <!-- 标签 -->
+                                <input type="number" value="${exercise.sets}" min="1" max="10" 
+                                       onchange="updateExerciseSet(${exercise.id}, 'sets', this.value)">
+                                       <!-- 组数输入框，值变化时调用更新函数 -->
+                            </div>
+                            <div class="detail-item">
+                                <!-- 次数设置 -->
+                                <label>次数</label>
+                                <!-- 标签 -->
+                                <input type="number" value="${exercise.reps}" min="1" max="50" 
+                                       onchange="updateExerciseSet(${exercise.id}, 'reps', this.value)">
+                                       <!-- 次数输入框，值变化时调用更新函数 -->
+                            </div>
+                            <div class="detail-item">
+                                <!-- 重量设置 -->
+                                <label>重量(kg)</label>
+                                <!-- 标签 -->
+                                <input type="number" value="${exercise.weight}" min="0" max="500" 
+                                       onchange="updateExerciseSet(${exercise.id}, 'weight', this.value)">
+                                       <!-- 重量输入框，值变化时调用更新函数 -->
+                            </div>
+                            <div class="detail-item">
+                                <!-- 休息时间设置 -->
+                                <label>休息(s)</label>
+                                <!-- 标签 -->
+                                <input type="number" value="${exercise.rest}" min="0" max="300" 
+                                       onchange="updateExerciseSet(${exercise.id}, 'rest', this.value)">
+                                       <!-- 休息时间输入框，值变化时调用更新函数 -->
+                            </div>
+                        </div>
+                    </div>
+                `).join('');
+                // 将数组转换为HTML字符串并设置容器内容
+            }
+        }
+        
+        // 更新动作设置
+        function updateExerciseSet(exerciseId, field, value) {
+            // 更新动作设置（组数、次数等）的函数
+            const exercise = currentWorkout.exercises.find(e => e.id === exerciseId);
+            // 查找训练计划中的动作
+            if (exercise) {
+                // 如果找到动作
+                exercise[field] = parseInt(value) || 0;
+                // 更新指定字段的值，转换为整数
+            }
+        }
+        
+        // 清空训练计划
+        function clearWorkout() {
+            // 清空当前训练计划的函数
+            if (confirm('确定要清空当前训练计划吗？')) {
+                // 显示确认对话框
+                currentWorkout.exercises = [];
+                // 清空训练计划动作数组
+                updateWorkoutDisplay();
+                // 更新训练计划显示
+            }
+        }
+        
+        // 保存训练计划
+        function saveWorkout() {
+            // 保存训练计划到本地存储的函数
+            const user = JSON.parse(localStorage.getItem('currentUser'));
+            // 获取当前用户
+            
+            if (!user) {
+                // 如果用户未登录
+                alert('请先登录再保存训练计划');
+                // 显示提示
+                window.location.href = 'login.html';
+                // 跳转到登录页面
+                return;
+                // 结束函数
+            }
+            
+            // 更新当前训练计划数据
+            currentWorkout.name = document.getElementById('workout-name').value;
+            // 获取并设置训练计划名称
+            currentWorkout.type = document.getElementById('workout-type').value;
+            // 获取并设置训练类型
+            currentWorkout.duration = parseInt(document.getElementById('workout-duration').value);
+            // 获取并设置训练时长
+            
+            // 获取用户数据
+            const userData = JSON.parse(localStorage.getItem('userData_' + user.username)) || {};
+            // 从本地存储获取用户健身数据
+            
+            // 初始化训练计划数组
+            if (!userData.workouts) {
+                // 如果用户还没有训练计划数据
+                userData.workouts = [];
+                // 初始化空数组
+            }
+            
+            // 添加新训练计划
+            userData.workouts.push({
+                // 将当前训练计划添加到用户数据中
+                ...currentWorkout,
+                // 复制当前训练计划的所有属性
+                id: Date.now(),
+                // 使用时间戳作为唯一ID
+                date: new Date().toISOString(),
+                // 当前时间作为创建日期
+                completed: false
+                // 标记为未完成
+            });
+            
+            // 保存用户数据
+            localStorage.setItem('userData_' + user.username, JSON.stringify(userData));
+            // 保存更新后的用户数据到本地存储
+            
+            alert('训练计划已保存！');
+            // 显示成功提示
+            
+            // 更新首页统计数据
+            updateUserStats(user.username, userData);
+            // 调用更新用户统计函数
+        }
+        
+        // 开始训练
+        function startWorkoutSession() {
+            // 开始训练会话的函数
+            const user = JSON.parse(localStorage.getItem('currentUser'));
+            // 获取当前用户
+            
+            if (!user) {
+                // 如果用户未登录
+                alert('请先登录再开始训练');
+                // 显示提示
+                window.location.href = 'login.html';
+                // 跳转到登录页面
+                return;
+                // 结束函数
+            }
+            
+            if (currentWorkout.exercises.length === 0) {
+                // 如果训练计划中没有动作
+                alert('请先添加训练动作');
+                // 显示提示
+                return;
+                // 结束函数
+            }
+            
+            // 保存当前训练计划到sessionStorage，用于训练执行页面
+            sessionStorage.setItem('currentWorkoutSession', JSON.stringify(currentWorkout));
+            // 将当前训练计划保存到会话存储
+            
+            alert('开始训练！在实际项目中，这里会跳转到训练执行页面。');
+            // 显示开始训练提示（模拟功能）
+            
+            // 记录训练开始时间
+            const workoutSession = {
+                // 创建训练会话对象
+                workout: currentWorkout,
+                // 训练计划
+                startTime: new Date().toISOString(),
+                // 开始时间
+                completed: false
+                // 标记为未完成
+            };
+            
+            sessionStorage.setItem('workoutSession', JSON.stringify(workoutSession));
+            // 保存训练会话到会话存储
+        }
+        
+        // 加载已保存的训练计划
+        function loadSavedWorkout() {
+            // 从会话存储加载已保存的训练计划的函数
+            const savedWorkout = sessionStorage.getItem('currentWorkoutSession');
+            // 从会话存储获取已保存的训练计划
+            if (savedWorkout) {
+                // 如果有已保存的训练计划
+                currentWorkout = JSON.parse(savedWorkout);
+                // 解析并设置为当前训练计划
+                updateWorkoutDisplay();
+                // 更新训练计划显示
+            }
+        }
+        
+        // 更新用户统计
+        function updateUserStats(username, userData) {
+            // 更新用户统计数据的函数
+            // 更新统计数据
+            const stats = userData.stats || {};
+            // 获取统计信息，如果不存在则使用空对象
+            
+            // 更新训练次数
+            stats.totalWorkouts = (stats.totalWorkouts || 0) + 1;
+            // 总训练次数加1
+            
+            // 更新本月训练次数
+            const now = new Date();
+            // 获取当前时间
+            const currentMonth = now.getFullYear() + '-' + (now.getMonth() + 1);
+            // 生成当前月份字符串（格式：2024-1）
+            
+            if (!stats.monthlyWorkouts) {
+                // 如果还没有月度训练数据
+                stats.monthlyWorkouts = {};
+                // 初始化空对象
+            }
+            
+            stats.monthlyWorkouts[currentMonth] = (stats.monthlyWorkouts[currentMonth] || 0) + 1;
+            // 当前月份训练次数加1
+            
+            // 保存更新后的数据
+            userData.stats = stats;
+            // 更新用户数据的统计信息
+            localStorage.setItem('userData_' + username, JSON.stringify(userData));
+            // 保存更新后的用户数据
+        }
+    </script>
+    <!-- JavaScript代码结束 -->
+</body>
+<!-- 页面主体结束 -->
+</html>
+<!-- HTML文档结束 -->
